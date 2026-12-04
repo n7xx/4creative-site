@@ -73,6 +73,19 @@ export default function Home() {
                 <div className="card" key={t}><span className="ico"><Ico n={i} /></span><h3>{t}</h3><p>{p}</p></div>
               ))}
             </div>
+            <div className="markets">
+              <div className="mcard">
+                <span className="mlabel g">Egypt · مصر</span>
+                <b>سوقنا الأساسي</b>
+                <p>بنشتغل بالمصري وبنفهم تفاصيل السوق والجمهور والموسم. من القاهرة، وبنقابل العميل لو محتاج.</p>
+              </div>
+              <div className="mcard">
+                <span className="mlabel g">Gulf · السعودية والإمارات</span>
+                <b>بنشتغل مع الخليج عن بُعد</b>
+                <p>مكالمات فيديو، تسليم ومراجعات أونلاين، وفرق التوقيت ساعة أو ساعتين بس. نفس الفريق ونفس الجودة.</p>
+              </div>
+              <p className="mnote">اللغة: مصري مع السوق المصري، وعربي واضح مع الخليج — من غير ما البراند يفقد شخصيته.</p>
+            </div>
           </div>
         </section>
 
@@ -199,6 +212,7 @@ export default function Home() {
                   <li><b className="g">+150</b><span>مشروع ناجح</span></li><li><b className="g">+50</b><span>عميل</span></li><li><b className="g">+5</b><span>سنين خبرة</span></li>
                 </ul>
                 <div className="card whylist"><h4>ليه تشتغل معانا؟</h4><ul><li>فاهمين السوق المصري</li><li>فريق متكامل من التصميم للتطوير للتسويق</li><li>شغل بيبان في نتيجة</li></ul></div>
+                <div className="card whylist gulf"><h4>بتشتغل من الخليج؟</h4><ul><li>مكالمات فيديو في مواعيد تناسبك</li><li>تسليم ومراجعات أونلاين بالكامل</li><li>فرق التوقيت ساعة أو ساعتين بس</li></ul></div>
                 <div className="direct"><span>أو تواصل معانا مباشرة</span>
                   <div className="ph-box dash"><Ph />رقم الواتساب هنا</div>
                   <div className="ph-box dash"><Ph />البريد الإلكتروني هنا</div>

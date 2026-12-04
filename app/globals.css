@@ -446,3 +446,17 @@ h2{font-size:clamp(2rem,4.9vw,3.55rem);letter-spacing:-.01em}
 @media (max-width:1500px){.navchip{display:none}}
 @media (max-width:1300px){.links a{padding:8px 9px;font-size:.88rem}.links{gap:1px;margin-inline-start:12px}}
 @media (max-width:1100px){.navcta{font-size:.86rem;padding:0 14px}}
+
+/* ===== two markets ===== */
+.markets{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:8px}
+.mcard{padding:22px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(160deg,#1A1033,#120A25)}
+.mlabel{display:block;font-size:.7rem;letter-spacing:.06em;color:var(--pink);margin-bottom:8px}
+.mcard b{display:block;font-family:Azahar,Geist,sans-serif;font-size:1.1rem;margin-bottom:6px}
+.mcard p{color:#CFC7E8;font-size:.93rem;line-height:1.8}
+.mnote{grid-column:1/-1;color:var(--mut);font-size:.88rem;line-height:1.8;padding:14px 16px;border:1px dashed rgba(196,181,253,.3);border-radius:14px}
+.gulf h4{color:var(--pink)}
+@media (max-width:760px){.markets{grid-template-columns:1fr}}
+
+/* market chip fits from 1180 up */
+@media (min-width:1181px) and (max-width:1500px){.navchip{display:inline-flex;font-size:.74rem;padding:6px 11px}}
+@media (max-width:1180px){.navchip{display:none}}
