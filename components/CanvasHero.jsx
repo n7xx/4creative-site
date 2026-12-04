@@ -120,7 +120,7 @@ export default function CanvasHero() {
     return () => { cancelAnimationFrame(raf); H.removeEventListener('pointermove', move); H.removeEventListener('pointerleave', leave); };
   }, []);
 
-  const tools = [['ابدأ مشروعك', '/contact', true], ['شوف شغلنا', '/work'], ['تواصل', '/contact']];
+  const tools = [['يلا نبدأ مشروعك', '#contact', true], ['شوف شغلنا', '#portfolio'], ['تواصل معنا', '#contact']];
   return (
     <section className="hero" id="home" ref={hero} aria-label="4Creative">
       <div className="hgrid" aria-hidden="true" />
