@@ -1,4 +1,5 @@
 import './globals.css';
+import Kashida from '../components/Kashida';
 export const metadata = {
   title: '4Creative | شركة تسويق رقمي وتطوير مواقع في مصر',
   description: 'شركة (Agency) بتبني نظام تسويق كامل: تطوير مواقع، إدارة سوشيال ميديا، إعلانات مدفوعة، ريلز، وأنظمة ويب. من فريق واحد.',
@@ -13,7 +14,7 @@ export default function RootLayout({ children }) {
         <link rel="preload" href="/fonts/tajawal-700.woff" as="font" type="font/woff" crossOrigin="anonymous" />
         <link rel="preload" href="/fonts/geist-medium.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
       </head>
-      <body>{children}</body>
+      <body><Kashida />{children}</body>
     </html>
   );
 }
