@@ -3,6 +3,8 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { SERVICES, FILTERS, WORK, PROCESS, WHY, FAQ } from '../lib/data';
 import CanvasHero from '../components/CanvasHero';
+import SiteHeader from '../components/SiteHeader';
+import SiteFooter from '../components/SiteFooter';
 
 const ICONS = {
   web: 'M3 4h18v16H3zM3 9h18M7 6.5h.01M10 6.5h.01',
@@ -28,23 +30,10 @@ const Ico = ({ n, s = 22 }) => (
   <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={ICONS[n]} /></svg>
 );
 const Ph = ({ t = 'PLACEHOLDER' }) => <span className="ph g">{t}</span>;
-const NAVLINKS = [['الرئيسية', '#home'], ['من نحن', '#about'], ['خدماتنا', '#services'], ['أعمالنا', '#portfolio'], ['الأسئلة', '#faq'], ['تواصل معنا', '#contact']];
 
 export default function Home() {
   const [filter, setFilter] = useState('الكل');
-  const [menu, setMenu] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
   const shown = filter === 'الكل' ? WORK : WORK.filter((w) => w.cat === filter);
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
-    const onKey = (e) => { if (e.key === 'Escape') setMenu(false); };
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('keydown', onKey);
-    document.body.style.overflow = menu ? 'hidden' : '';
-    return () => { window.removeEventListener('scroll', onScroll); window.removeEventListener('keydown', onKey); document.body.style.overflow = ''; };
-  }, [menu]);
 
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -59,36 +48,7 @@ export default function Home() {
 
   return (
     <>
-      <header className={'nav' + (scrolled ? ' scrolled' : '')}>
-        <div className="wrap navin">
-          <a className="brand-wrap" href="#home">
-            <img src="/brand/mark.png" alt="" width="36" height="37" />
-            <span className="brand-txt"><b className="brand">4Creative</b><small>شركة تسويق رقمي وتطوير مواقع</small></span>
-          </a>
-          <nav className="links" aria-label="التنقل الرئيسي">
-            {NAVLINKS.map(([t, h]) => <a key={h} href={h}>{t}</a>)}
-          </nav>
-          <span className="navchip"><i />من القاهرة لكل مصر</span>
-          <a className="btn primary sm navcta" href="#contact">يلا نبدأ مشروعك <i>←</i></a>
-          <button className="burger" type="button" aria-label="افتح القائمة" aria-expanded={menu} onClick={() => setMenu(true)}>
-            <span /><span /><span />
-          </button>
-        </div>
-      </header>
-
-      <div className={'menu' + (menu ? ' open' : '')} role="dialog" aria-modal="true" aria-label="قائمة التنقل">
-        <div className="menu-top">
-          <span className="menu-brand">4Creative</span>
-          <button className="menu-x" type="button" aria-label="اقفل القائمة" onClick={() => setMenu(false)}>✕</button>
-        </div>
-        <nav className="menu-links" aria-label="روابط القائمة">
-          {NAVLINKS.map(([t, h], i) => (
-            <a key={h} href={h} onClick={() => setMenu(false)}><span className="g">{'0' + (i + 1)}</span>{t}</a>
-          ))}
-        </nav>
-        <a className="btn primary full" href="#contact" onClick={() => setMenu(false)}>يلا نبدأ مشروعك</a>
-        <p className="menu-foot"><i />من القاهرة لكل مصر</p>
-      </div>
+      <SiteHeader />
 
       <main id="top">
         {/* HERO */}
@@ -249,15 +209,7 @@ export default function Home() {
         </section>
       </main>
 
-      <footer className="foot">
-        <div className="wrap footin">
-          <div className="fbrand"><Link className="brand" href="#home"><img src="/brand/mark.png" alt="" width="34" height="35" /><span>4Creative</span></Link>
-            <p>4Creative شركة تسويق رقمي متكاملة في مصر. بنبني علامات تفضل في دماغ الناس من خلال تطوير المواقع، التسويق الرقمي، الهوية، وصناعة المحتوى.</p></div>
-          <div><h4>خدماتنا</h4><ul>{SERVICES.map((s) => <li key={s.slug}><Link href={'/services/' + s.slug}>{s.t}</Link></li>)}</ul></div>
-          <div><h4>روابط مهمة</h4><ul><li><a href="#about">من نحن</a></li><li><a href="#portfolio">أعمالنا</a></li><li><a href="#services">خدماتنا</a></li><li><a href="#contact">ابدأ مشروعك</a></li></ul></div>
-        </div>
-        <div className="wrap copy"><small>© 2026 4Creative. كل الحقوق محفوظة.</small></div>
-      </footer>
+      <SiteFooter />
     </>
   );
 }
