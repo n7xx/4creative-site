@@ -1,127 +1,123 @@
 'use client';
-import { useState } from 'react';
-import Link from 'next/link';
+import { useEffect, useRef, useState } from 'react';
 import SiteHeader from '../../components/SiteHeader';
 import SiteFooter from '../../components/SiteFooter';
 
-const GOALS = [
-  { id: 'site', t: 'موقع جديد', d: 'موقع من الصفر للبراند' },
-  { id: 'redesign', t: 'تطوير موقع موجود', d: 'شكل وتجربة أحسن' },
-  { id: 'marketing', t: 'تسويق ومحتوى', d: 'سوشيال وإعلانات' },
-  { id: 'system', t: 'نظام ويب', d: 'لوحة تحكم أو أداة' },
-];
-const SIZES = [
-  { id: 'one', t: 'صفحة واحدة', d: 'لاندنج بيدج' },
-  { id: 'few', t: 'لحد ٥ صفحات', d: 'موقع صغير' },
-  { id: 'full', t: 'موقع كامل', d: 'أكتر من ٥ صفحات' },
-];
-const CONTENT = [
-  { id: 'ready', t: 'جاهز', d: 'النصوص والصور موجودة' },
-  { id: 'partial', t: 'بعضه', d: 'فيه ناقص' },
-  { id: 'none', t: 'مفيش', d: 'محتاجين نكتب ونصور' },
-];
-const TIMING = [
-  { id: 'asap', t: 'في أقرب وقت', d: 'خلال أسابيع' },
-  { id: 'month', t: 'خلال شهر', d: 'ميعاد محدد' },
-  { id: 'later', t: 'مش مستعجل', d: 'بنخطط بدري' },
-];
-
-const STEPS = [
-  { key: 'goal', q: 'إيه اللي محتاجه؟', opts: GOALS },
-  { key: 'size', q: 'حجم الشغل قد إيه؟', opts: SIZES },
-  { key: 'content', q: 'المحتوى جاهز؟', opts: CONTENT },
-  { key: 'timing', q: 'مستعجل قد إيه؟', opts: TIMING },
-];
-
-const SCALE = { one: 1, few: 1.6, full: 2.4 };
-
-function buildPlan(a) {
-  const k = SCALE[a.size] || 1;
-  const round = (n) => Math.max(1, Math.round(n * k));
-  let phases = [];
-  let scope = [];
-  let needs = [];
-  let total = 0;
-
-  if (a.goal === 'site' || a.goal === 'redesign') {
-    scope = a.goal === 'redesign'
-      ? ['مراجعة الموقع الحالي وتحديد اللي بيوقف النتيجة', 'تصميم جديد للصفحات الأساسية', 'إعادة بناء الكود على Next.js', 'تحويل الزوار القدام للنسخة الجديدة من غير ما تخسر ترتيبك في جوجل']
-      : ['تصميم خاص بالبراند، مش قالب', 'بناء الموقع على Next.js بكود نضيف', 'أساس SEO من أول سطر', 'نسخة متجاوبة لكل الأجهزة', 'طريقة تعديل المحتوى بنفسك'];
-    phases = [
-      ['تصور وتخطيط', round(3), 'جلسة نحدد فيها الهدف والجمهور وخريطة الصفحات.'],
-      ['تصميم', round(6), 'شكل كل صفحة، بنراجعه معاك قبل الكود.'],
-      ['بناء', round(10), 'كتابة الموقع وربط المحتوى والاختبار على الأجهزة.'],
-      ['اختبار وإطلاق', round(3), 'مراجعة أخيرة، إطلاق، ومتابعة بعد النشر.'],
-    ];
-    needs = a.content === 'none'
-      ? ['معلومات المنتج والخدمات', 'صور أو مواد بصرية', 'شخص واحد صاحب قرار يجاوب بسرعة']
-      : ['الوصول للمحتوى الحالي', 'اللوجو والهوية لو موجودة', 'شخص واحد صاحب قرار يجاوب بسرعة'];
-  } else if (a.goal === 'marketing') {
-    scope = ['خطة محتوى بأعمدة واضحة', 'كتابة الكابشن بلغة الجمهور', 'تصميم البوستات بهوية البراند', 'بنية حملات مدفوعة واختبار رسائل', 'تقرير أداء شهري'];
-    phases = [
-      ['استراتيجية', round(4), 'تحليل البراند والجمهور والمنافسين.'],
-      ['خطة المحتوى', round(3), 'أعمدة وتوزيع شهري بنتفق عليه.'],
-      ['إنتاج وإطلاق', round(8), 'تنفيذ أول دورة محتوى وإطلاق الحملات.'],
-      ['قياس وتحسين', round(4), 'مراجعة الأرقام وتعديل الخطة.'],
-    ];
-    needs = a.content === 'none'
-      ? ['معلومات عن المنتج والأسعار اللي تعلن عنها', 'الوصول لحسابات السوشيال', 'ميزانية إعلانات منفصلة على حسابك']
-      : ['الوصول لحسابات السوشيال', 'المواد البصرية الحالية', 'ميزانية إعلانات منفصلة على حسابك'];
-  } else {
-    scope = ['تحليل العملية قبل الكود', 'لوحة تحكم وصلاحيات مستخدمين', 'قاعدة بيانات وتقارير', 'تسليم على مراحل، كل مرحلة بتشتغل لوحدها', 'تدريب فريقك على النظام'];
-    phases = [
-      ['تحليل العملية', round(4), 'نرسم الشغل الحقيقي ونحدد اللي هيتبرمج.'],
-      ['نموذج أولي', round(5), 'أهم شاشة بتحل أكبر مشكلة، للتجربة.'],
-      ['بناء المرحلة الأولى', round(12), 'الشاشات الأساسية وقاعدة البيانات.'],
-      ['اختبار وتدريب', round(4), 'تجربة مع فريقك وتدريب على الاستخدام.'],
-    ];
-    needs = a.content === 'none'
-      ? ['شرح العملية الحالية خطوة خطوة', 'أمثلة من شغلكم اليومي', 'شخص مسؤول عن القرار']
-      : ['الملفات أو الشيتات الحالية', 'أمثلة من شغلكم اليومي', 'شخص مسؤول عن القرار'];
-  }
-
-  total = phases.reduce((s, p) => s + p[1], 0);
-  if (a.timing === 'asap') total = Math.round(total * 0.85);
-  if (a.timing === 'later') total = Math.round(total * 1.15);
-
-  const label = (arr, id) => (arr.find((x) => x.id === id) || {}).t || '';
-  const summary = [
-    'خطة مشروع من 4Creative',
-    'المطلوب: ' + label(GOALS, a.goal) + ' — ' + label(SIZES, a.size),
-    'المحتوى: ' + label(CONTENT, a.content) + ' | التوقيت: ' + label(TIMING, a.timing),
-    '',
-    'النطاق:',
-    ...scope.map((s) => '- ' + s),
-    '',
-    'المراحل:',
-    ...phases.map(([n, d, w]) => `- ${n} (${d} يوم): ${w}`),
-    '',
-    'المدة التقديرية: ' + total + ' يوم عمل',
-    '',
-    'محتاجين منك:',
-    ...needs.map((s) => '- ' + s),
-  ].join('\n');
-
-  return { scope, phases, needs, total, summary, label };
-}
+const OPENING = 'أهلاً بيك في 4Creative 👋 أنا مساعد الشركة. احكيلي عن شغلك الأول: نوع البراند أو الشركة إيه، وبتبيع لمين؟';
+const CHIPS = ['موقع جديد لشركتي', 'عندي موقع وعايز أطوره', 'محتاج تسويق وسوشيال', 'محتاج نظام ويب داخلي'];
+const STEPS = ['بقرأ رسالتك وأفهم شغلك', 'بختار الخدمات المناسبة من خدماتنا', 'بجهّز الخطة بالنطاق والمراحل'];
 
 export default function Plan() {
+  const [msgs, setMsgs] = useState([{ role: 'model', text: OPENING }]);
+  const [input, setInput] = useState('');
+  const [phase, setPhase] = useState('idle'); // idle | thinking | streaming | error
   const [step, setStep] = useState(0);
-  const [a, setA] = useState({ goal: '', size: '', content: '', timing: '' });
-  const [done, setDone] = useState(false);
-  const [copied, setCopied] = useState(false);
+  const [err, setErr] = useState(null);
+  const [retryIn, setRetryIn] = useState(0);
+  const [lastSent, setLastSent] = useState('');
+  const endRef = useRef(null);
+  const logRef = useRef(null);
+  const lockRef = useRef(false);
+  const lastRef = useRef({ text: '', at: 0 });
+  const busy = phase === 'thinking' || phase === 'streaming';
 
-  const pick = (key, id) => {
-    const next = { ...a, [key]: id };
-    setA(next);
-    setTimeout(() => { if (step < 3) setStep(step + 1); else setDone(true); }, 180);
+  useEffect(() => {
+    const el = logRef.current;
+    if (el) el.scrollTop = el.scrollHeight;
+    else endRef.current?.scrollIntoView({ block: 'end' });
+  }, [msgs, phase, step]);
+
+  useEffect(() => {
+    if (phase !== 'thinking') return;
+    const t = setInterval(() => setStep((s) => (s < STEPS.length - 1 ? s + 1 : s)), 1400);
+    return () => clearInterval(t);
+  }, [phase]);
+
+  useEffect(() => {
+    if (retryIn <= 0) return;
+    const t = setTimeout(() => setRetryIn((v) => (v > 0 ? v - 1 : 0)), 1000);
+    return () => clearTimeout(t);
+  }, [retryIn]);
+
+  const send = async (raw) => {
+    if (lockRef.current) return;                       // one request at a time
+    if (phase === 'thinking' || phase === 'streaming') return;
+    const t = String(raw != null ? raw : input).trim();
+    if (!t) return;
+    const prev = lastRef.current;
+    if (prev.text === t && Date.now() - prev.at < 6000) return;   // repeated submit cannot stack
+    lockRef.current = true;
+    lastRef.current = { text: t, at: Date.now() };
+    const next = [...msgs, { role: 'user', text: t }];
+    setMsgs(next); setInput(''); setErr(null); setRetryIn(0); setLastSent(t); setStep(0); setPhase('thinking');
+    try {
+      const r = await fetch('/api/plan', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ messages: next }),
+      });
+      if (!r.ok || !r.body) {
+        const d = await r.json().catch(() => ({}));
+        if (r.status === 429 || d?.error === 'RATE_LIMIT') {
+          const wait = Math.min(Number(d?.retryAfter) || 30, 90);
+          setRetryIn(wait);
+          setErr({ kind: 'rate', text: `الموديل مشغول دلوقتي: وصلنا لحد الاستخدام المسموح في الدقيقة. استنى ${wait} ثانية وجرّب تاني، مش محتاج تعيد كتابة رسالتك.` });
+        } else if (d?.error === 'NO_KEY') {
+          setErr({ kind: 'key', text: 'المساعد الذكي محتاج مفتاح الموديل على السيرفر، وده شغل من عندنا. كلّمنا من صفحة التواصل.' });
+        } else {
+          setErr({ kind: 'generic', text: 'الموديل مش راضي يرد دلوقتي. جرّب تبعتها تاني، أو كلّمنا من صفحة التواصل.' });
+        }
+        setPhase('error');
+        return;
+      }
+      const reader = r.body.getReader();
+      const dec = new TextDecoder();
+      let buf = '';
+      let acc = '';
+      let started = false;
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buf += dec.decode(value, { stream: true });
+        const parts = buf.split('\n\n');
+        buf = parts.pop() || '';
+        for (const part of parts) {
+          const line = part.trim();
+          if (!line.startsWith('data:')) continue;
+          const payload = line.slice(5).trim();
+          if (!payload || payload === '[DONE]') continue;
+          try {
+            const j = JSON.parse(payload);
+            if (j.error) throw new Error(j.error);
+            if (j.t) {
+              acc += j.t;
+              if (!started) { started = true; setPhase('streaming'); setMsgs([...next, { role: 'model', text: acc }]); }
+              else setMsgs((m) => { const c = [...m]; c[c.length - 1] = { role: 'model', text: acc }; return c; });
+            }
+          } catch (e) { /* partial frame */ }
+        }
+      }
+      if (!acc) { setErr({ kind: 'generic', text: 'مفيش رد وصل من الموديل. جرّب تبعتها تاني.' }); setPhase('error'); return; }
+      setPhase('idle');
+    } catch (e) {
+      setErr({ kind: 'generic', text: 'حصلت مشكلة في الاتصال. جرّب تبعتها تاني.' });
+      setPhase('error');
+    } finally {
+      lockRef.current = false;
+    }
   };
 
-  const plan = done ? buildPlan(a) : null;
-  const copy = async () => {
-    try { await navigator.clipboard.writeText(plan.summary); setCopied(true); setTimeout(() => setCopied(false), 2200); } catch (e) { setCopied(false); }
-  };
-  const reset = () => { setA({ goal: '', size: '', content: '', timing: '' }); setStep(0); setDone(false); };
+  const fmt = (s) => s.split('\n').map((line, i) => {
+    const h = line.match(/^#{1,3}\s*(.+)$/);
+    if (h) return <b key={i} className="cb-h">{h[1]}</b>;
+    const b = line.match(/^\*\*(.+?)\*\*:?\s*(.*)$/);
+    if (b) return <p key={i} className="cb-l"><b>{b[1]}:</b> {b[2]}</p>;
+    if (/^[-•]\s+/.test(line)) return <p key={i} className="cb-li">{line.replace(/^[-•]\s+/, '')}</p>;
+    if (!line.trim()) return <span key={i} className="cb-gap" />;
+    return <p key={i} className="cb-l">{line}</p>;
+  });
+
+  const empty = msgs.length === 1 && phase === 'idle';
 
   return (
     <>
@@ -129,91 +125,97 @@ export default function Plan() {
       <main>
         <section className="plhead">
           <div className="wrap">
-            <div className="eyebrow">خطّط مشروعك / Project Planner</div>
-            <h1>أربع أسئلة،<br /><span className="grad">وخطة مشروعك جاهزة.</span></h1>
-            <p className="lead">من غير مكالمة ولا انتظار. جاوب أربع أسئلة وشوف نطاق الشغل ومراحله والمدة التقديرية واللي محتاجينه منك.</p>
+            <div className="eyebrow">مساعد 4Creative / AI Planner</div>
+            <h1>احكيله عن شغلك،<br /><span className="grad">وهو يبني الخطة.</span></h1>
+            <p className="lead">مساعد مبني على معلومات 4Creative الحقيقية: خدماتنا، طريقة شغلنا، والسوقين اللي بنشتغل فيهم. بيسألك عن براندك وبعدها بيطلعلك خطة بنطاق ومراحل ومدة تقديرية.</p>
           </div>
         </section>
 
-        <section className="sec" style={{ paddingTop: 26 }}>
+        <section className="sec" style={{ paddingTop: 20 }}>
           <div className="wrap">
-            {!done && (
-              <div className="planner">
-                <div className="plbar">
-                  {STEPS.map((s, i) => (
-                    <span key={s.key} className={'pldot' + (i === step ? ' on' : '') + (i < step ? ' past' : '')}>
-                      <i>{'0' + (i + 1)}</i>
-                      <b>{s.q}</b>
-                    </span>
+            <div className="chat">
+              <div className="chat-top">
+                <div className="ct-id">
+                  <span className="ct-ava">4</span>
+                  <div>
+                    <b>مساعد 4Creative</b>
+                    <span className="ct-sub">مغذّي بخدماتنا وسوقنا — مش موديل عام</span>
+                  </div>
+                </div>
+                <span className={'ct-state' + (busy ? ' live' : '')}>
+                  <i />{phase === 'thinking' ? 'بيفكر' : phase === 'streaming' ? 'بيكتب' : phase === 'error' ? 'وقّف' : 'جاهز'}
+                </span>
+              </div>
+
+              <div className="chatlog" aria-live="polite" ref={logRef}>
+                {msgs.map((m, i) => (
+                  <div key={i} className={'bub ' + (m.role === 'user' ? 'me' : 'ai')}>
+                    {m.role === 'model' && <span className="who-ai g">4Creative</span>}
+                    <div className="bubtext">
+                      {m.role === 'model' ? fmt(m.text) : m.text}
+                      {m.role === 'model' && phase === 'streaming' && i === msgs.length - 1 && <span className="caret" />}
+                    </div>
+                  </div>
+                ))}
+
+                {phase === 'thinking' && (
+                  <div className="bub ai">
+                    <span className="who-ai g">4Creative</span>
+                    <div className="steps">
+                      {STEPS.map((s, i) => (
+                        <div key={s} className={'step' + (i === step ? ' on' : i < step ? ' done' : '')}>
+                          <span className="sd" />
+                          {s}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+                <div ref={endRef} />
+              </div>
+
+              {phase === 'error' && err && (
+                <div className="chaterr">
+                  <span>{err.text}</span>
+                  <button className="errbtn" type="button" disabled={retryIn > 0} onClick={() => send(lastSent)}>
+                    {retryIn > 0 ? `جرّب بعد ${retryIn} ث` : 'جرّب تاني'}
+                  </button>
+                </div>
+              )}
+
+              <div className="chatin">
+                <input
+                  value={input}
+                  onChange={(e) => setInput(e.target.value)}
+                  onKeyDown={(e) => { if (e.key !== 'Enter' || e.repeat || e.nativeEvent?.isComposing) return; e.preventDefault(); if (!lockRef.current) send(); }}
+                  placeholder="اكتب ردك هنا…"
+                  aria-label="رسالتك"
+                />
+                <button className="btn primary" type="button" onClick={() => send()} disabled={busy || !input.trim()}>
+                  {busy ? '…' : 'ابعت'}
+                </button>
+              </div>
+
+              {empty ? (
+                <div className="chips-row">
+                  {CHIPS.map((c) => (
+                    <button key={c} className="chip" type="button" disabled={busy} onClick={() => send(c)}>{c}</button>
                   ))}
                 </div>
-
-                <div className="plq">
-                  <h2>{STEPS[step].q}</h2>
-                  <div className="plopts">
-                    {STEPS[step].opts.map((o) => (
-                      <button key={o.id} className={'plopt' + (a[STEPS[step].key] === o.id ? ' on' : '')} onClick={() => pick(STEPS[step].key, o.id)}>
-                        <b>{o.t}</b><small>{o.d}</small>
-                      </button>
-                    ))}
-                  </div>
-                  <div className="plnav">
-                    <button className="btn" type="button" onClick={() => setStep(Math.max(0, step - 1))} disabled={step === 0}>رجوع</button>
-                    <span className="g plcount">{step + 1} / 4</span>
-                  </div>
+              ) : (
+                <div className="chips-row quiet">
+                  <button className="chip" type="button" onClick={() => send('عايز أبدأ من الأول، اسألني تاني.')} disabled={busy}>ابدأ من الأول</button>
+                  <a className="chip" href="/#contact">كلّمنا مباشرة</a>
                 </div>
-              </div>
-            )}
+              )}
 
-            {done && (
-              <div className="planout">
-                <div className="planhead">
-                  <div>
-                    <div className="eyebrow">خطتك</div>
-                    <h2>{plan.label(GOALS, a.goal)} — {plan.label(SIZES, a.size)}</h2>
-                  </div>
-                  <div className="planchips">
-                    <span>{plan.label(CONTENT, a.content)}</span>
-                    <span>{plan.label(TIMING, a.timing)}</span>
-                    <span className="big g">{plan.total} يوم عمل</span>
-                  </div>
-                </div>
+              <p className="chatnote">المساعد بيستخدم معلومات 4Creative بس. مش بيقول أسعار ولا نتائج ولا عملاء، ولو محتاج معلومة مش موجودة بيسألك عليها.</p>
+            </div>
 
-                <div className="plangrid">
-                  <div className="plancol">
-                    <h3>النطاق</h3>
-                    <ul className="pllist">{plan.scope.map((s) => <li key={s}><i>✦</i>{s}</li>)}</ul>
-                    <h3>محتاجين منك</h3>
-                    <ul className="pllist">{plan.needs.map((s) => <li key={s}><i>✦</i>{s}</li>)}</ul>
-                  </div>
-                  <div className="plancol">
-                    <h3>المراحل</h3>
-                    <ol className="plphases">
-                      {plan.phases.map(([n, d, w], i) => (
-                        <li key={n}><span className="g">{'0' + (i + 1)}</span><div><b>{n}</b><em className="g">{d} يوم</em><p>{w}</p></div></li>
-                      ))}
-                    </ol>
-                  </div>
-                </div>
-
-                <p className="plnote">المدة تقديرية ومبنية على إجاباتك، وبتتأكد بعد مكالمة قصيرة. دي مش عرض سعر ومفيش أرقام فلوس هنا. ولو مشروعك في الخليج، التنفيذ بيتم عن بُعد بمكالمات وتسليم أونلاين.</p>
-
-                <div className="plactions">
-                  <button className="btn primary" type="button" onClick={copy}>{copied ? 'اتنسخت ✓' : 'انسخ الخطة'}</button>
-                  <Link className="btn" href="/#contact">كمّل معانا <i>←</i></Link>
-                  <button className="btn" type="button" onClick={reset}>ابدأ من الأول</button>
-                </div>
-              </div>
-            )}
-          </div>
-        </section>
-
-        <section className="sec alt">
-          <div className="wrap">
-            <div className="why-grid">
-              <div className="card"><h3>مبنية على إجاباتك</h3><p>كل مرحلة في الخطة دي ناتجة عن اختياراتك، مش نص ثابت لكل الناس.</p></div>
-              <div className="card"><h3>من غير فلوس</h3><p>مفيش أرقام أسعار هنا. السعر بيتحدد بعد ما نعرف التفاصيل في مكالمة.</p></div>
-              <div className="card"><h3>قابلة للنسخ</h3><p>انسخ الخطة وابتعتها لشريكك أو لفريقك، أو ابعتلنا وإحنا نكمل عليها.</p></div>
+            <div className="why-grid" style={{ marginTop: 34 }}>
+              <div className="card"><h3>مبني على شغلنا</h3><p>كل رد مبني على خدمات 4Creative الخمسة وطريقة شغلنا الحقيقية، مش كلام عام.</p></div>
+              <div className="card"><h3>مصر والخليج</h3><p>بيسألك سوقك، وبيكتب باللهجة المناسبة: مصري لمصر، وعربي واضح للخليج.</p></div>
+              <div className="card"><h3>مفيش أرقام فلوس</h3><p>مفيش أسعار ولا وعود نتائج. المدة تقديرية وبتتأكد بعد مكالمة.</p></div>
             </div>
           </div>
         </section>
