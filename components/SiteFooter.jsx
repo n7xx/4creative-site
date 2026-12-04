@@ -14,7 +14,7 @@ export default function SiteFooter() {
           <li><Link href="/#about">من نحن</Link></li>
           <li><Link href="/#portfolio">أعمالنا</Link></li>
           <li><Link href="/articles">المقالات</Link></li>
-          <li><Link href="/studio">الاستوديو</Link></li>
+          <li><Link href="/plan">خطّط مشروعك</Link></li>
           <li><Link href="/#contact">يلا نبدأ مشروعك</Link></li>
         </ul></div>
       </div>

@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { kashText } from '../lib/kashida';
 
 const CURS = [
   { label: 'تصميم', color: '#F0ABFC', ink: '#1A0B38', zone: 'left' },
@@ -120,7 +121,7 @@ export default function CanvasHero() {
     return () => { cancelAnimationFrame(raf); H.removeEventListener('pointermove', move); H.removeEventListener('pointerleave', leave); };
   }, []);
 
-  const tools = [['يلا نبدأ مشروعك', '#contact', true], ['شوف شغلنا', '#portfolio'], ['تواصل معنا', '#contact']];
+  const tools = [['يلا نبدأ مشروعك', '#contact', true], ['شوف شغلنا', '#portfolio']];
   return (
     <section className="hero" id="home" ref={hero} aria-label="4Creative">
       <div className="hgrid" aria-hidden="true" />
@@ -128,7 +129,8 @@ export default function CanvasHero() {
       <div className="sel-wrap">
         <div className="sel" ref={box} style={boxW ? { width: boxW } : undefined}>
           <span className="sel-tag g" dir="ltr">Hero / {dim || '1440'}</span>
-          <h1>كل براند عنده شكل.<br /><span>إحنا اللي بنرسمه.</span></h1>
+          <div className="hbadge"><i />مواقع • تسويق • هوية — للبراندات المصرية</div>
+          <h1>{kashText('كل براند عنده شكل.')}<br /><span>{kashText('إحنا اللي بنرسمه.')}</span></h1>
           {['tl', 'tr', 'bl', 'br', 'tm', 'bm'].map((p) => <i key={p} className={'hd ' + p} aria-hidden="true" />)}
           {['l', 'r'].map((s) => (
             <i key={s} className={'hd rz ' + s} role="presentation" title="اسحب"

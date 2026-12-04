@@ -8,7 +8,7 @@ export const NAVLINKS = [
   ['خدماتنا', '/#services'],
   ['أعمالنا', '/#portfolio'],
   ['المقالات', '/articles'],
-  ['الاستوديو', '/studio'],
+  ['خطّط مشروعك', '/plan'],
   ['تواصل معنا', '/#contact'],
 ];
 
