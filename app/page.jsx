@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { SERVICES, FILTERS, WORK, PROCESS, WHY, FAQ } from '../lib/data';
 import CanvasHero from '../components/CanvasHero';
@@ -28,25 +28,67 @@ const Ico = ({ n, s = 22 }) => (
   <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={ICONS[n]} /></svg>
 );
 const Ph = ({ t = 'PLACEHOLDER' }) => <span className="ph g">{t}</span>;
+const NAVLINKS = [['الرئيسية', '#home'], ['من نحن', '#about'], ['خدماتنا', '#services'], ['أعمالنا', '#portfolio'], ['الأسئلة', '#faq'], ['تواصل معنا', '#contact']];
 
 export default function Home() {
   const [filter, setFilter] = useState('الكل');
+  const [menu, setMenu] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const shown = filter === 'الكل' ? WORK : WORK.filter((w) => w.cat === filter);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    const onKey = (e) => { if (e.key === 'Escape') setMenu(false); };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('keydown', onKey);
+    document.body.style.overflow = menu ? 'hidden' : '';
+    return () => { window.removeEventListener('scroll', onScroll); window.removeEventListener('keydown', onKey); document.body.style.overflow = ''; };
+  }, [menu]);
+
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const els = Array.from(document.querySelectorAll('.sec .card, .work, .faq, .timeline li, .head, .anatomy li'));
+    els.forEach((el) => el.classList.add('reveal'));
+    const io = new IntersectionObserver((entries) => entries.forEach((e) => {
+      if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+    }), { rootMargin: '0px 0px -6% 0px', threshold: 0.1 });
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, [filter]);
+
   return (
     <>
-      <header className="nav">
+      <header className={'nav' + (scrolled ? ' scrolled' : '')}>
         <div className="wrap navin">
           <a className="brand-wrap" href="#home">
             <img src="/brand/mark.png" alt="" width="36" height="37" />
             <span className="brand-txt"><b className="brand">4Creative</b><small>شركة تسويق رقمي وتطوير مواقع</small></span>
           </a>
           <nav className="links" aria-label="التنقل الرئيسي">
-            <a href="#home">الرئيسية</a><a href="#about">من نحن</a><a href="#services">خدماتنا</a><a href="#portfolio">أعمالنا</a><a href="#faq">الأسئلة</a><a href="#contact">تواصل معنا</a>
+            {NAVLINKS.map(([t, h]) => <a key={h} href={h}>{t}</a>)}
           </nav>
           <span className="navchip"><i />من القاهرة لكل مصر</span>
           <a className="btn primary sm navcta" href="#contact">يلا نبدأ مشروعك <i>←</i></a>
+          <button className="burger" type="button" aria-label="افتح القائمة" aria-expanded={menu} onClick={() => setMenu(true)}>
+            <span /><span /><span />
+          </button>
         </div>
       </header>
+
+      <div className={'menu' + (menu ? ' open' : '')} role="dialog" aria-modal="true" aria-label="قائمة التنقل">
+        <div className="menu-top">
+          <span className="menu-brand">4Creative</span>
+          <button className="menu-x" type="button" aria-label="اقفل القائمة" onClick={() => setMenu(false)}>✕</button>
+        </div>
+        <nav className="menu-links" aria-label="روابط القائمة">
+          {NAVLINKS.map(([t, h], i) => (
+            <a key={h} href={h} onClick={() => setMenu(false)}><span className="g">{'0' + (i + 1)}</span>{t}</a>
+          ))}
+        </nav>
+        <a className="btn primary full" href="#contact" onClick={() => setMenu(false)}>يلا نبدأ مشروعك</a>
+        <p className="menu-foot"><i />من القاهرة لكل مصر</p>
+      </div>
 
       <main id="top">
         {/* HERO */}
@@ -97,11 +139,19 @@ export default function Home() {
           <div className="wrap">
             <div className="head"><div className="eyebrow">٠٢ / 4Creative Portfolio</div><h2>من <span className="grad">شغل 4Creative</span></h2>
               <p className="lead">المساحة دي متحجزة للشغل الحقيقي. كل الكروت تحت نموذج للمكان اللي هيظهر فيه المشروع، مش مشاريع عملناها.</p></div>
+            <ul className="anatomy">
+              {[['المشكلة', 'الوضع قبل ما نبدأ'], ['اللي عملناه', 'القرار والشغل نفسه'], ['النتيجة', 'اللي اتغير بعده']].map(([t, p], i) => (
+                <li key={t}><span className="g">{'0' + (i + 1)}</span><b>{t}</b><small>{p}</small></li>
+              ))}
+            </ul>
             <div className="chips">{FILTERS.map((f) => (<button key={f} className={'chip' + (f === filter ? ' on' : '')} onClick={() => setFilter(f)}>{f}</button>))}</div>
             <div className="work-grid">
               {shown.map((w, i) => (
                 <article className="work" key={w.slug}>
-                  <div className="shot"><img src={'/work/p' + ((WORK.indexOf(w) % 6) + 1) + '.svg'} alt="" /><Ph /></div>
+                  <div className="shot"><img src={'/work/p' + ((WORK.indexOf(w) % 6) + 1) + '.svg'} alt="" loading="lazy" decoding="async" /><Ph />
+                    <span className="widx g">{'0' + (i + 1)}</span>
+                    <span className="whover">دراسة حالة <i>←</i></span>
+                  </div>
                   <div className="wbody"><small>{w.cat}</small><h3>{w.t}</h3><p>{w.d}</p></div>
                 </article>
               ))}
@@ -163,7 +213,7 @@ export default function Home() {
             <span className="ico big"><Ico n="spark" s={26} /></span>
             <h2>جاهز تكبر البراند<br /><span className="grad">مع 4Creative؟</span></h2>
             <p>سواء محتاج موقع، تسويق رقمي، أو هوية كاملة، فريقنا جاهز يحول رؤيتك لواقع.</p>
-            <a className="btn primary" href="#contact">ابدأ مشروعك مع 4Creative</a>
+            <a className="btn primary" href="#contact">يلا نبدأ مشروعك</a>
           </div></div>
         </section>
 
