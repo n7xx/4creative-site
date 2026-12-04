@@ -129,7 +129,7 @@ export default function CanvasHero() {
       <div className="sel-wrap">
         <div className="sel" ref={box} style={boxW ? { width: boxW } : undefined}>
           <span className="sel-tag g" dir="ltr">Hero / {dim || '1440'}</span>
-          <div className="hbadge"><i />مواقع • تسويق • هوية — للبراندات المصرية</div>
+          <div className="hbadge"><i />مواقع • تسويق • هوية — لمصر والخليج</div>
           <h1>{kashText('كل براند عنده شكل.')}<br /><span>{kashText('إحنا اللي بنرسمه.')}</span></h1>
           {['tl', 'tr', 'bl', 'br', 'tm', 'bm'].map((p) => <i key={p} className={'hd ' + p} aria-hidden="true" />)}
           {['l', 'r'].map((s) => (
@@ -137,7 +137,7 @@ export default function CanvasHero() {
               onPointerDown={onRzDown(s)} onPointerMove={onRzMove} onPointerUp={onRzUp} onPointerCancel={onRzUp} />
           ))}
         </div>
-        <p className="hsub" ref={subRef}>إحنا في 4Creative بنبني نظام تسويق كامل، من تطوير المواقع (Website Development) لإدارة السوشيال ميديا للهوية. مش بوستات وخلاص، إحنا بنشتغل على نتيجة.</p>
+        <p className="hsub" ref={subRef}>إحنا في 4Creative بنبني نظام تسويق كامل، من تطوير المواقع (Website Development) لإدارة السوشيال ميديا للهوية. مش بوستات وخلاص، إحنا بنشتغل على نتيجة — من القاهرة لمصر والخليج.</p>
         <ul className="hstats g" ref={stRef}><li><b>+150</b><span>مشروع ناجح</span></li><li><b>+50</b><span>براند اتحول معانا</span></li><li><b>+5</b><span>سنين في السوق المصري</span></li></ul>
       </div>
 

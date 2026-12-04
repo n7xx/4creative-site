@@ -37,7 +37,7 @@ export default function SiteHeader() {
           <nav className="links" aria-label="التنقل الرئيسي">
             {NAVLINKS.map(([t, h]) => <Link key={h} href={h}>{t}</Link>)}
           </nav>
-          <span className="navchip"><i />من القاهرة لكل مصر</span>
+          <span className="navchip"><i />مصر · الخليج</span>
           <Link className="btn primary sm navcta" href="/#contact">يلا نبدأ مشروعك <i>←</i></Link>
           <button className="burger" type="button" aria-label="افتح القائمة" aria-expanded={menu} onClick={() => setMenu(true)}>
             <span /><span /><span />
@@ -56,7 +56,7 @@ export default function SiteHeader() {
           ))}
         </nav>
         <Link className="btn primary full" href="/#contact" onClick={() => setMenu(false)}>يلا نبدأ مشروعك</Link>
-        <p className="menu-foot"><i />من القاهرة لكل مصر</p>
+        <p className="menu-foot"><i />القاهرة · بنشتغل مع مصر والخليج</p>
       </div>
     </>
   );
