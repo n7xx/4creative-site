@@ -24,7 +24,7 @@ function Fmt({ text }) {
     const h = line.match(/^#{1,3}\s*(.+)$/);
     if (h) return <b key={i} className="cb-h">{h[1]}</b>;
     const b = line.match(/^\*\*(.+?)\*\*:?\s*(.*)$/);
-    if (b) return <p key={i} className="cb-l"><b>{b[1]}:</b> {b[2]}</p>;
+    if (b) return <p key={i} className="cb-l"><b>{b[1].replace(/:+$/, "")}:</b> {b[2]}</p>;
     if (/^[-•]\s+/.test(line)) return <p key={i} className="cb-li">{line.replace(/^[-•]\s+/, '')}</p>;
     if (/^\d+[.)]\s+/.test(line)) return <p key={i} className="cb-li num">{line}</p>;
     if (!line.trim()) return <span key={i} className="cb-gap" />;
